@@ -11,6 +11,7 @@ pnpm-debug.log*
 
 # Build outputs (don't commit build artifacts)
 dist/
+build/
 *.tsbuildinfo
 
 # Production source maps and other build-generated files
@@ -18,7 +19,7 @@ dist/
 
 # Environment variables
 .env
-.env.*.local
+.env*.local
 
 # Editor/IDE
 .vscode/
@@ -44,3 +45,6 @@ coverage/
 *~
 *.swp
 *.swo
+
+# Local audit notes
+AVIS.md
