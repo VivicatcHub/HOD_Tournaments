@@ -28,6 +28,16 @@ export default function RankingTable({
   const highlightRow: RowData | null =
     highlightIndex !== null ? data[highlightIndex] : null;
 
+  const extraColumns = useMemo(
+    () =>
+      data.length > 0
+        ? Object.keys(data[0]).filter(
+            (k) => k !== columnNames[0] && k !== columnNames[1],
+          )
+        : [],
+    [data, columnNames],
+  );
+
   const averageScore = useMemo(() => {
     const scores = data.map((p) =>
       parseFloat(String(p[columnNames[1]]).replace(",", ".")),
@@ -75,15 +85,18 @@ export default function RankingTable({
 
   useEffect(() => {
     // Wait 15 seconds before starting the dance, then repeat every 30 seconds
+    let danceInterval: ReturnType<typeof setInterval> | undefined;
     const danceTimeout = setTimeout(() => {
       setDanceKey((prev) => prev + 1);
-      const danceInterval = setInterval(() => {
+      danceInterval = setInterval(() => {
         setDanceKey((prev) => prev + 1);
       }, 30000);
-      return () => clearInterval(danceInterval);
     }, 15000);
 
-    return () => clearTimeout(danceTimeout);
+    return () => {
+      clearTimeout(danceTimeout);
+      clearInterval(danceInterval);
+    };
   }, []);
 
   return (
@@ -103,20 +116,15 @@ export default function RankingTable({
                 {columnNames[1]}
               </th>
               {/* Render additional columns if present in data */}
-              {data && data.length > 0
-                ? Object.keys(data[0])
-                    .filter((k) => k !== columnNames[0] && k !== columnNames[1])
-                    .map((extra) => (
-                      <th
-                        key={extra}
-                        className={`px-4 py-3 text-center font-poppins text-xs sm:text-base lg:text-xl ${
-                          showExtraColumns ? "" : "hidden"
-                        }`}
-                      >
-                        {extra}
-                      </th>
-                    ))
-                : null}
+              {showExtraColumns &&
+                extraColumns.map((extra) => (
+                  <th
+                    key={extra}
+                    className="px-4 py-3 text-center font-poppins text-xs sm:text-base lg:text-xl"
+                  >
+                    {extra}
+                  </th>
+                ))}
             </tr>
           </thead>
           <tbody>
@@ -161,26 +169,20 @@ export default function RankingTable({
                       value={row[columnNames[1]]}
                     />
                   </td>
-                  {data && data.length > 0
-                    ? Object.keys(row)
-                        .filter(
-                          (k) => k !== columnNames[0] && k !== columnNames[1],
-                        )
-                        .map(
-                          (extra) =>
-                            showExtraColumns && (
-                              <td className="px-4 py-3 text-center font-semibold text-violet-700 text-xs sm:text-base lg:text-xl">
-                                <RowScore
-                                  key={`${index}-${extra}`}
-                                  enchanted={enchanted}
-                                  index={index}
-                                  row={row}
-                                  value={row[extra]}
-                                />
-                              </td>
-                            ),
-                        )
-                    : null}
+                  {showExtraColumns &&
+                    extraColumns.map((extra) => (
+                      <td
+                        key={extra}
+                        className="px-4 py-3 text-center font-semibold text-violet-700 text-xs sm:text-base lg:text-xl"
+                      >
+                        <RowScore
+                          enchanted={enchanted}
+                          index={index}
+                          row={row}
+                          value={row[extra]}
+                        />
+                      </td>
+                    ))}
                 </tr>
               );
             })}
