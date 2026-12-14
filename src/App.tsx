@@ -18,8 +18,11 @@ interface ApiResponse {
   rows: RankingRow[];
 }
 
+type LoadStatus = "loading" | "ready" | "error";
+
 export default function App() {
   const [ranking, setRanking] = useState<RankingRow[]>([]);
+  const [status, setStatus] = useState<LoadStatus>("loading");
   const [showExtraColumns, setShowExtraColumns] = useState<boolean>(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
   const [columnNames, setColumnNames] = useState<[string, string]>([
@@ -42,6 +45,9 @@ export default function App() {
     const fetchData = async () => {
       try {
         const response = await fetch(SHEET_URL);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
         const json_data: ApiResponse = await response.json();
         const formatted_data = json_data.rows;
 
@@ -90,8 +96,10 @@ export default function App() {
         });
 
         setRanking(sorted);
+        setStatus("ready");
       } catch (error) {
         console.error("Fetch error", error);
+        setStatus("error");
       }
     };
 
@@ -111,6 +119,8 @@ export default function App() {
   const handleSheetChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setSelectedSheet(e.target.value);
     setHighlightedIndex(null);
+    setRanking([]);
+    setStatus("loading");
   };
 
   return (
@@ -166,14 +176,35 @@ export default function App() {
 
       {/* Main Content */}
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {status === "error" && (
+          <p
+            role="alert"
+            className="max-w-4xl mx-auto mb-4 rounded-xl border-2 border-red-300 bg-red-50 px-4 py-3 text-center font-medium text-red-800"
+          >
+            {ranking.length > 0
+              ? "Impossible de rafraîchir le classement : les données affichées ne sont peut-être pas à jour."
+              : "Impossible de charger le classement."}{" "}
+            Nouvel essai dans 30 secondes.
+          </p>
+        )}
         <div className="flex justify-center">
-          <RankingTable
-            data={ranking}
-            highlightIndex={highlightedIndex}
-            ascending={topAscending}
-            columnNames={columnNames}
-            showExtraColumns={showExtraColumns}
-          />
+          {status === "loading" && ranking.length === 0 && (
+            <p
+              role="status"
+              className="py-24 text-center text-lg font-medium text-violet-700"
+            >
+              Chargement du classement…
+            </p>
+          )}
+          {(status === "ready" || ranking.length > 0) && (
+            <RankingTable
+              data={ranking}
+              highlightIndex={highlightedIndex}
+              ascending={topAscending}
+              columnNames={columnNames}
+              showExtraColumns={showExtraColumns}
+            />
+          )}
         </div>
 
         {/* Footer Info */}
