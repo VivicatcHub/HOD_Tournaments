@@ -1,14 +1,14 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import RankingTable from "./components/RankingTable";
 import SearchBar from "./components/SearchBar";
-import sheetOptionsJson from "./sheet-options.json";
+import config from "./config.json";
 
 interface SheetOption {
   name: string;
   ascending: boolean | boolean[];
 }
 
-const sheetOptions: SheetOption[] = sheetOptionsJson;
+const sheetOptions: SheetOption[] = config.sheets;
 
 interface RankingRow {
   [key: string]: string | number;
@@ -20,7 +20,6 @@ interface ApiResponse {
 
 export default function App() {
   const [ranking, setRanking] = useState<RankingRow[]>([]);
-  const [, setSearch] = useState<string>("");
   const [showExtraColumns, setShowExtraColumns] = useState<boolean>(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
   const [columnNames, setColumnNames] = useState<[string, string]>([
@@ -36,7 +35,7 @@ export default function App() {
   const topAscending: boolean = Array.isArray(currentSheet?.ascending)
     ? currentSheet!.ascending[0]
     : (currentSheet?.ascending ?? true);
-  const SHEET_URL = `https://gsx2json.com/api?id=1l1qBCg3_K3kUaOC_7il6_pzrH_wm_Wj4CaSxsNGQsfk&sheet=${selectedSheet}&columns=false`;
+  const SHEET_URL = `https://gsx2json.com/api?id=${config.sheetId}&sheet=${selectedSheet}&columns=false`;
   const scoreColumnName = columnNames[1];
 
   useEffect(() => {
@@ -102,8 +101,6 @@ export default function App() {
   }, [SHEET_URL, selectedSheet, scoreColumnName, currentSheet?.ascending]);
 
   const handleSearch = (query: string) => {
-    setSearch(query);
-
     const index = ranking.findIndex(
       (row) =>
         String(row[columnNames[0]]).toLowerCase() === query.toLowerCase(),
@@ -114,7 +111,6 @@ export default function App() {
   const handleSheetChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setSelectedSheet(e.target.value);
     setHighlightedIndex(null);
-    setSearch("");
   };
 
   return (
