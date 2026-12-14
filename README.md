@@ -1,5 +1,6 @@
 # 🎲 Heaven of Dice — Tournament Ranking
 
+[![CI](https://github.com/VivicatcHub/HOD_Tournaments/actions/workflows/ci.yml/badge.svg)](https://github.com/VivicatcHub/HOD_Tournaments/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/live-vivicatchub.github.io-7c3aed)](https://vivicatchub.github.io/HOD_Tournaments/)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)
