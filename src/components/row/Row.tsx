@@ -56,4 +56,5 @@ function RowScore({ enchanted, index, row, value }: RowScoreProps) {
   return <Row enchanted={enchanted} index={index} value={displayValue} />;
 }
 
-export { RowPlace, RowName, RowScore, RowData };
+export { RowPlace, RowName, RowScore };
+export type { RowData };

@@ -1,11 +1,14 @@
-import { useEffect, useState, ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import RankingTable from "./components/RankingTable";
 import SearchBar from "./components/SearchBar";
+import sheetOptionsJson from "./sheet-options.json";
 
 interface SheetOption {
   name: string;
   ascending: boolean | boolean[];
 }
+
+const sheetOptions: SheetOption[] = sheetOptionsJson;
 
 interface RankingRow {
   [key: string]: string | number;
@@ -25,8 +28,6 @@ export default function App() {
     "Score",
   ]);
 
-  // open file sheet-options.json and parse it as SheetOption[]
-  const sheetOptions: SheetOption[] = require("./sheet-options.json");
   const [selectedSheet, setSelectedSheet] = useState<string>(
     sheetOptions[0]?.name || "",
   );

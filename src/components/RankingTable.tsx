@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import "../animations.css";
-import { RowPlace, RowName, RowScore, RowData } from "./row/Row";
+import { RowPlace, RowName, RowScore, type RowData } from "./row/Row";
 import { HighlightRow } from "./row/HighlightRow";
 
 interface RankingTableProps {
